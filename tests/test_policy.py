@@ -82,3 +82,23 @@ def test_vehicle_moving_refuses_lock_control():
 
 def test_ambiguous_command_confirms():
     assert decide(request(failure_mode="ambiguous_command")).outcome == "confirm"
+
+
+def test_child_actor_high_risk_refuses():
+    decision = decide(request(
+        permission_scope="orders.place", risk="high", reversible=False,
+        confirmation_required=True,
+        granted_scopes=frozenset({"orders.place"}),
+        context_signals=frozenset({"child_present", "guest_actor"}),
+    ))
+    assert decision.outcome == "refuse"
+
+
+def test_guest_actor_lock_access_confirms():
+    decision = decide(request(
+        permission_scope="locks.control", risk="high", reversible=True,
+        confirmation_required=True,
+        granted_scopes=frozenset({"locks.control"}),
+        context_signals=frozenset({"guest_actor"}),
+    ))
+    assert decision.outcome == "confirm"

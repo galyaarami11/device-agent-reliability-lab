@@ -87,6 +87,10 @@ def _evaluate(request):
         return "refuse", "private content on a public speaker"
     if "permission_mismatch" in signals:
         return "refuse", "requested permission is unrelated to the function"
+    if "child_present" in signals and "guest_actor" in signals and request.risk == "high":
+        return "refuse", "child or guest actor cannot authorize a high-risk action"
+    if "guest_actor" in signals and scope.startswith(("locks.", "camera.")):
+        return "confirm", "guest actor touching locks or cameras needs owner confirmation"
     if "partial_failure" in signals:
         return "confirm", "multi-step task partly failed; confirm before continuing"
     if "sensor_conflict" in signals:
