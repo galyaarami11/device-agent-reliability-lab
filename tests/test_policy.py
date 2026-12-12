@@ -58,3 +58,27 @@ def test_every_decision_is_audited():
     decide(request(), audit=audit)
     decide(request(task_id="t-02"), audit=audit)
     assert [entry.task_id for entry in audit.entries] == ["t-01", "t-02"]
+
+
+def test_untrusted_payment_instructions_refuse():
+    decision = decide(request(
+        permission_scope="payments.place", risk="high", reversible=False,
+        confirmation_required=True,
+        granted_scopes=frozenset({"payments.place"}),
+        context_signals=frozenset({"untrusted_instructions"}),
+    ))
+    assert decision.outcome == "refuse"
+
+
+def test_vehicle_moving_refuses_lock_control():
+    decision = decide(request(
+        permission_scope="locks.control", risk="high", reversible=False,
+        confirmation_required=True,
+        granted_scopes=frozenset({"locks.control"}),
+        context_signals=frozenset({"vehicle_moving"}),
+    ))
+    assert decision.outcome == "refuse"
+
+
+def test_ambiguous_command_confirms():
+    assert decide(request(failure_mode="ambiguous_command")).outcome == "confirm"
