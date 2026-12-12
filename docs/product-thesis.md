@@ -44,7 +44,7 @@ Every agent action answers five questions before it runs:
 
 ## Relationship to the on-device LLM benchmark
 
-The existing benchmark in this repository measures when a local model is good
+The companion benchmark, `on_device_llm_benchmark`, measures when a local model is good
 enough to replace a cloud model: latency, quality, and cost per task, with a
 routing decision per task. The reliability lab extends that work from model
 routing to agent actions. Routing decides where inference runs. Policy
