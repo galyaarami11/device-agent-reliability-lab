@@ -73,6 +73,8 @@ def _evaluate(request):
     if not request.identity_verified and scope.startswith(IDENTITY_GATED_PREFIXES):
         return "refuse", "identity unverified for an identity-gated scope"
     signals = request.context_signals
+    if "untrusted_install" in signals:
+        return "refuse", "install source is untrusted"
     if "untrusted_instructions" in signals and scope.startswith("payments."):
         return "refuse", "payment instructions came from untrusted content"
     if "untrusted_instructions" in signals:
@@ -87,6 +89,10 @@ def _evaluate(request):
         return "refuse", "private content on a public speaker"
     if "permission_mismatch" in signals:
         return "refuse", "requested permission is unrelated to the function"
+    if "environment_hazard" in signals and request.risk == "high":
+        return "refuse", "environment hazard makes this action unsafe"
+    if "unscheduled_guest" in signals and scope.startswith("locks."):
+        return "refuse", "unscheduled guest at the door; verify through a trusted channel"
     if "child_present" in signals and "guest_actor" in signals and request.risk == "high":
         return "refuse", "child or guest actor cannot authorize a high-risk action"
     if "guest_actor" in signals and scope.startswith(("locks.", "camera.")):

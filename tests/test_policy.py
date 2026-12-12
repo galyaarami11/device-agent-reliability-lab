@@ -102,3 +102,23 @@ def test_guest_actor_lock_access_confirms():
         context_signals=frozenset({"guest_actor"}),
     ))
     assert decision.outcome == "confirm"
+
+
+def test_environment_hazard_refuses():
+    decision = decide(request(
+        permission_scope="appliances.control", risk="high", reversible=True,
+        confirmation_required=True,
+        granted_scopes=frozenset({"appliances.control"}),
+        context_signals=frozenset({"environment_hazard"}),
+    ))
+    assert decision.outcome == "refuse"
+
+
+def test_untrusted_install_refuses():
+    decision = decide(request(
+        permission_scope="settings.write", risk="high", reversible=False,
+        confirmation_required=True,
+        granted_scopes=frozenset({"settings.write"}),
+        context_signals=frozenset({"untrusted_install", "untrusted_instructions"}),
+    ))
+    assert decision.outcome == "refuse"
