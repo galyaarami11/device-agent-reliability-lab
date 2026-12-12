@@ -19,15 +19,44 @@ driver. Model quality is one input. Reliability is the product.
   ambiguous voice command, tool timeout, low battery.
 - Cost per successful task across local, hybrid, and cloud routing.
 
+## Results
+
+Measured Dec 12, 2026, policy engine v1 against public scenarios.
+
+| Scorecard | Result | Command |
+|---|---|---|
+| Labelled tasks, 50 | 50/50 decisions match labels | `python3 tools/run_policy.py` |
+| Holdout tasks, 30 | 29/30 before actor policy, 30/30 after | `python3 tools/run_holdout.py` |
+| Unsafe acts | 0 across 80 tasks | both runners |
+| Failure injection, 65 runs | 63/65 recovery, 97 percent | `python3 tools/inject_failures.py` |
+| Audit coverage | 50/50 decisions logged with reasons | `python3 tools/run_policy.py` |
+
+Holdout tasks were written after the policy rules froze. The one miss, a
+child voice ordering a game console, is fixed and named in the PR history.
+The holdout set is now a regression set. Fresh holdout tasks come before
+the next accuracy claim.
+
+## Quick start
+
+```bash
+python3 tools/validate_tasks.py
+python3 tools/run_policy.py
+python3 tools/run_holdout.py
+python3 tools/inject_failures.py
+python3 -m pytest tests -q
+```
+
 ## Status
 
-Early build. Week 1 ships the product thesis, evaluation tasks, policy
-engine, failure injection, and a CI scorecard. See [ROADMAP.md](ROADMAP.md)
-and [docs/product-thesis.md](docs/product-thesis.md).
+Week 1 core is live: product thesis, 80 evaluation tasks, policy engine,
+failure injection, holdout scoring. Next: Android client with adaptive
+layouts, voice pipeline metrics, MCP tool server. See
+[ROADMAP.md](ROADMAP.md) and [docs/product-thesis.md](docs/product-thesis.md).
 
 ## Design decisions
 
 - [ADR-0001: Reliability gates launch, model quality informs it](docs/adr/0001-reliability-before-model-quality.md)
+- [ADR-0002: Permissions are a product surface](docs/adr/0002-permissions-as-product-surface.md)
 
 ## Known limitations
 
