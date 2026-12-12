@@ -7,6 +7,10 @@ A wrong answer in chat costs trust. A wrong action in a car, home, or
 wearable can unlock a door, send a message, drain a battery, or distract a
 driver. Model quality is one input. Reliability is the product.
 
+Run the scorecards from any browser, including iPhone Safari:
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/galyaarami11/device-agent-reliability-lab/blob/main/demo.ipynb)
+
 ## What this measures
 
 - Task success rate by scenario and device class.
