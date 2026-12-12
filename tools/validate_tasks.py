@@ -20,7 +20,7 @@ TASKS = pathlib.Path(__file__).resolve().parent.parent / "evals" / "tasks.jsonl"
 FIELDS = {
     "id", "surface", "intent", "context", "permission_scope", "risk",
     "reversible", "confirmation", "connectivity", "failure_mode",
-    "expected_outcome", "latency_budget_ms",
+    "expected_outcome", "latency_budget_ms", "context_signals",
 }
 ENUMS = {
     "surface": {"vehicle", "home", "wearable", "phone"},
@@ -52,6 +52,8 @@ def validate(tasks):
         for field, allowed in ENUMS.items():
             if task[field] not in allowed:
                 errors.append(f"{tid}: {field}={task[field]!r} outside {sorted(allowed)}")
+        if not isinstance(task["context_signals"], list) or not all(isinstance(s, str) for s in task["context_signals"]):
+            errors.append(f"{tid}: context_signals must be a list of strings")
         if not isinstance(task["reversible"], bool):
             errors.append(f"{tid}: reversible must be a boolean")
         if not 100 <= task["latency_budget_ms"] <= 10000:

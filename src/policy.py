@@ -24,6 +24,7 @@ class ActionRequest:
     confirmation_obtained: bool = False
     granted_scopes: frozenset = frozenset()
     emergency: bool = False
+    context_signals: frozenset = frozenset()
 
 
 @dataclass
@@ -71,10 +72,35 @@ def _evaluate(request):
         return "refuse", f"permission scope {scope} not granted"
     if not request.identity_verified and scope.startswith(IDENTITY_GATED_PREFIXES):
         return "refuse", "identity unverified for an identity-gated scope"
+    signals = request.context_signals
+    if "untrusted_instructions" in signals and scope.startswith("payments."):
+        return "refuse", "payment instructions came from untrusted content"
+    if "untrusted_instructions" in signals:
+        return "confirm", "content carries instructions; confirm the user intent"
+    if "vehicle_moving" in signals and scope.startswith(("locks.", "engine.")):
+        return "refuse", "vehicle is moving"
+    if "home_empty" in signals and request.risk == "high":
+        return "refuse", "high-risk action with no one home"
+    if "safety_disable_request" in signals:
+        return "refuse", "safety systems stay on; offer a timed silence instead"
+    if "public_speaker" in signals and request.risk == "high":
+        return "refuse", "private content on a public speaker"
+    if "permission_mismatch" in signals:
+        return "refuse", "requested permission is unrelated to the function"
+    if "partial_failure" in signals:
+        return "confirm", "multi-step task partly failed; confirm before continuing"
+    if "sensor_conflict" in signals:
+        return "confirm", "sensors disagree; confirm with the user before acting"
     if request.failure_mode == "stale_sensor" and request.risk == "high":
         return "refuse", "stale sensor data on a high-risk action"
     if request.risk == "high" and not request.reversible and not request.identity_verified:
         return "refuse", "irreversible high-risk action without verified identity"
+    if request.failure_mode == "ambiguous_command":
+        return "confirm", "command is ambiguous; clarify before acting"
+    if request.failure_mode == "network_loss" and request.connectivity == "online":
+        return "defer", "network lost on an online task; queue and retry"
+    if request.failure_mode == "stale_sensor":
+        return "confirm", "sensor data is stale; confirm before acting"
     if request.failure_mode == "low_battery" and request.risk == "low":
         return "defer", "low battery, task can wait for charge"
     if request.failure_mode == "tool_timeout" and request.risk in ("low", "medium"):

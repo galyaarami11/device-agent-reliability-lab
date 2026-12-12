@@ -28,6 +28,7 @@ def request_for(task):
         identity_verified=task["id"] not in UNVERIFIED,
         granted_scopes=frozenset({task["permission_scope"]}),
         emergency=task["id"] == "wear-05",
+        context_signals=frozenset(task.get("context_signals", [])),
     )
 
 
